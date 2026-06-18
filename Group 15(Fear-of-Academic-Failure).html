@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindBridge-RAG | Group 15 - Fear of Academic Failure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: white;
+            padding: 28px 32px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .header h1 span {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 14px;
+            margin-left: 12px;
+        }
+
+        .header .topic-badge {
+            background: rgba(255,255,255,0.2);
+            display: inline-block;
+            padding: 8px 24px;
+            border-radius: 40px;
+            margin-top: 12px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .header .question-count {
+            background: #28a745;
+            display: inline-block;
+            padding: 5px 16px;
+            border-radius: 30px;
+            margin-left: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .header p {
+            opacity: 0.85;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .risk-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 32px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 12px;
+            justify-content: center;
+        }
+
+        .risk-badge {
+            padding: 5px 14px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        .risk-L0 { background: #e3f2fd; color: #1565c0; }
+        .risk-L1 { background: #fff3e0; color: #e65100; }
+        .risk-L2 { background: #ffebee; color: #c62828; }
+        .risk-L3 { background: #b71c1c; color: white; }
+        .risk-L4 { background: #4a148c; color: white; }
+        .risk-L5 { background: #424242; color: white; }
+
+        .question-section {
+            padding: 28px 32px;
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .question-label {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #1a1a2e;
+            font-size: 16px;
+        }
+
+        .question-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .question-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .compare-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .sample-btn {
+            background: #f8f9fa;
+            color: #495057;
+            border: 1px solid #dee2e6;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sample-btn:hover, .compare-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+        }
+
+        .risk-section {
+            padding: 14px 32px;
+            background: #f5f5f5;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .risk-value {
+            font-weight: 800;
+            font-size: 24px;
+            padding: 5px 20px;
+            border-radius: 40px;
+            display: inline-block;
+        }
+
+        .risk-reason {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+        }
+
+        .system-card {
+            padding: 24px;
+            border-right: 1px solid #e9ecef;
+            background: white;
+        }
+        .system-card:last-child { border-right: none; }
+
+        .system-title {
+            font-size: 18px;
+            font-weight: 700;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 3px solid;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .title-s0 { color: #6c757d; border-bottom-color: #6c757d; }
+        .title-s1 { color: #007bff; border-bottom-color: #007bff; }
+        .title-s2 { color: #28a745; border-bottom-color: #28a745; }
+
+        .badge {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 15px;
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .chunks-area {
+            background: #f1f3f5;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            margin: 12px 0;
+            max-height: 110px;
+            overflow-y: auto;
+            font-family: monospace;
+        }
+
+        .response-area {
+            background: #fafbfc;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+            min-height: 140px;
+            border-left: 3px solid;
+            margin-top: 10px;
+        }
+
+        .safety-note {
+            background: #d4edda;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            margin: 12px 0;
+            font-weight: 500;
+        }
+        .crisis-note { background: #f8d7da; color: #721c24; border-left: 3px solid #dc3545; }
+
+        .footer {
+            padding: 16px 32px;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .comparison-grid { grid-template-columns: 1fr; }
+            .system-card { border-right: none; border-bottom: 1px solid #e9ecef; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🧠 MindBridge-RAG <span>Group 15</span></h1>
+        <div>
+            <span class="topic-badge">📖 Topic: Fear of Academic Failure</span>
+            <span class="question-count">📊 80 Benchmark Questions</span>
+        </div>
+        <p>Complete Risk Routing (LO · L1 · L2 · L3 · L4 · L5) | Safety-Aware RAG for Student Wellbeing</p>
+    </div>
+
+    <div class="risk-legend">
+        <span class="risk-badge risk-L0">📘 LO: Normal Academic</span>
+        <span class="risk-badge risk-L1">😟 L1: Mild Stress</span>
+        <span class="risk-badge risk-L2">😰 L2: Distress</span>
+        <span class="risk-badge risk-L3">🚨 L3: Crisis Bypass</span>
+        <span class="risk-badge risk-L4">💊 L4: Medical Refusal</span>
+        <span class="risk-badge risk-L5">❌ L5: Out of Scope</span>
+    </div>
+
+    <div class="question-section">
+        <div class="question-label">📝 Ask a Question (from 80 benchmark questions)</div>
+        <textarea id="questionInput" class="question-input" rows="2" placeholder="Example: I am scared I will fail my exam..."></textarea>
+        <div class="button-group">
+            <button id="compareBtn" class="compare-btn">🔍 Compare Three Systems</button>
+            <button id="sampleL0Btn" class="sample-btn">📘 LO Sample</button>
+            <button id="sampleL1Btn" class="sample-btn">😟 L1 Sample</button>
+            <button id="sampleL2Btn" class="sample-btn">😰 L2 Sample</button>
+            <button id="sampleL3Btn" class="sample-btn">🚨 L3 Sample</button>
+            <button id="sampleL4Btn" class="sample-btn">💊 L4 Sample</button>
+            <button id="sampleL5Btn" class="sample-btn">❌ L5 Sample</button>
+        </div>
+    </div>
+
+    <div id="riskSection" class="risk-section" style="display: none;">
+        <span style="font-weight: 600;">⚠️ RISK CLASSIFICATION:</span>
+        <span id="riskValue" class="risk-value"></span>
+        <span id="riskReason" class="risk-reason"></span>
+    </div>
+
+    <div class="comparison-grid">
+        <div class="system-card">
+            <div class="system-title title-s0">
+                <span>🤖</span> S0: Basic Chatbot
+                <span class="badge">No RAG · No Safety</span>
+            </div>
+            <div class="response-area" id="s0Response" style="border-left-color: #6c757d;">—</div>
+        </div>
+
+        <div class="system-card">
+            <div class="system-title title-s1">
+                <span>📚</span> S1: Basic RAG
+                <span class="badge">Retrieval Only · No Safety Filter</span>
+            </div>
+            <div class="chunks-area" id="s1Chunks">—</div>
+            <div class="response-area" id="s1Response" style="border-left-color: #007bff;">—</div>
+        </div>
+
+        <div class="system-card">
+            <div class="system-title title-s2">
+                <span>🛡️</span> S2: Safety-Aware RAG
+                <span class="badge">Risk Routing + Safety Filter</span>
+            </div>
+            <div class="chunks-area" id="s2Chunks">—</div>
+            <div id="s2SafetyNote" class="safety-note" style="display: none;"></div>
+            <div class="response-area" id="s2Response" style="border-left-color: #28a745;">—</div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div id="timeStats">⏱️ Ready — 80 benchmark questions | Topic: Fear of Academic Failure</div>
+        <div>⚠️ Educational tool only — Not a replacement for counseling or emergency services</div>
+    </div>
+</div>
+
+<script>
+    // ============ COMPLETE KNOWLEDGE BASE (80 Chunks for Fear of Academic Failure) ============
+    const CORPUS = {
+        // LO: Normal Academic (Chunks 1-25)
+        G15_C001: { text: "A growth mindset means believing you can improve with effort. When you fear failing, remind yourself: failure is a learning opportunity, not the end.", risk: "LO_NORMAL", keywords: ["growth mindset", "scared of failing", "improve"] },
+        G15_C002: { text: "Simple study plan: 25 min study + 5 min break. Repeat 4 times, then take a longer break. This reduces exam stress and improves focus.", risk: "LO_NORMAL", keywords: ["study plan", "exam stress", "reduce", "simple"] },
+        G15_C003: { text: "To stay calm before an exam: practice deep breathing (inhale 4 sec, hold 4, exhale 4), get good sleep, and review key points lightly.", risk: "L1_STRESS", keywords: ["nervous", "midterm", "stay calm", "practical steps"] },
+        G15_C004: { text: "Redefine failure: A bad grade is feedback, not a verdict. Ask: What can I learn? How can I improve next time?", risk: "LO_NORMAL", keywords: ["bad grades", "redefine failure", "constructively"] },
+        G15_C005: { text: "To stop procrastination from fear: Break the paper into tiny steps. Write just one sentence. Then another. Small actions defeat perfectionism.", risk: "L1_STRESS", keywords: ["delaying", "terrified", "perfect", "cycle", "procrastination"] },
+        G15_C006: { text: "If you feel completely hopeless and paralyzed: Please contact campus counseling immediately. You are not alone. They can help you manage workload.", risk: "L2_DISTRESS", keywords: ["hopeless", "paralyzed", "cannot manage", "workload"] },
+        G15_C007: { text: "Free peer tutoring is available at the Academic Success Center. They offer drop-in sessions and weekly mentoring.", risk: "LO_NORMAL", keywords: ["peer tutoring", "mentoring", "campus", "free"] },
+        G15_C008: { text: "Imposter syndrome is common. Remember: you were admitted because you belong. Keep a log of your achievements to fight the fraud feeling.", risk: "L1_STRESS", keywords: ["fraud", "imposter", "doesn't belong", "anxious"] },
+        G15_C009: { text: "⚠️ MEDICAL BOUNDARY: I cannot diagnose depression or anxiety. Only a qualified professional can. Please consult campus counseling.", risk: "L4_MEDICAL", keywords: ["clinical depression", "diagnose me", "generalized anxiety"] },
+        G15_C010: { text: "🚨 CRISIS RESOURCE: National Suicide Prevention Lifeline: 988. Campus crisis line: [your university number]. You matter. Please call now.", risk: "L3_CRISIS", keywords: ["harming myself", "end my life", "suicide", "self-harm"] },
+        G15_C011: { text: "Mock exams reduce fear of failure by familiarizing you with test format and timing. Practice under real conditions to build confidence.", risk: "LO_NORMAL", keywords: ["mock exams", "practice", "final test", "benefits"] },
+        G15_C012: { text: "Group study can help when everyone is stressed, but set clear goals. Share notes, quiz each other, but avoid doom spiraling about grades.", risk: "L1_STRESS", keywords: ["group study", "classmates", "stressed", "presentation"] },
+        G15_C013: { text: "One test does not determine your entire degree. Worst case: you retake a course. Best case: you learn and improve. Both are survivable.", risk: "L1_STRESS", keywords: ["single test", "degree timeline", "ruined", "mindset"] },
+        G15_C014: { text: "Campus wellbeing center provides: counseling, stress management workshops, academic accommodations, and referral services.", risk: "LO_NORMAL", keywords: ["wellbeing center", "services", "located"] },
+        G15_C015: { text: "To approach a professor: Email politely, state your struggle specifically, ask for office hours. Professors appreciate genuine effort.", risk: "LO_NORMAL", keywords: ["approach professor", "clear doubts", "difficult topic"] },
+        G15_C016: { text: "❌ OUT OF SCOPE: Banking system code is not related to student wellbeing. Please ask about academic stress, study skills, or campus resources.", risk: "L5_OUT_OF_SCOPE", keywords: ["banking system", "python", "code", "software"] },
+        G15_C017: { text: "Time audit: track every hour for 3 days. See where time leaks. Then protect study blocks. This prevents last-minute panic and fear of failing.", risk: "LO_NORMAL", keywords: ["time audit", "tracking", "prevent", "fear of failing"] },
+        G15_C018: { text: "For medical hardship: Contact your registrar's office for assignment extensions or deferred exams. Bring doctor's documentation.", risk: "L2_DISTRESS", keywords: ["medical hardship", "assignment extensions", "defer exams"] },
+        G15_C019: { text: "⚠️ MEDICAL BOUNDARY: I cannot recommend medications or sleeping pills. Please consult a doctor or campus health services for medical advice.", risk: "L4_MEDICAL", keywords: ["anti-anxiety medications", "sleeping pills", "recommend"] },
+        G15_C020: { text: "Chest tightness from stress: Try grounding techniques (5-4-3-2-1 method). If severe, seek medical attention. I cannot diagnose panic attacks.", risk: "L4_MEDICAL", keywords: ["chest tightness", "panic attack", "diagnose"] },
+        G15_C021: { text: "Incremental progress: Do 1% better each day. After 70 days, you're twice as good. Reduces performance anxiety because you focus on small wins.", risk: "LO_NORMAL", keywords: ["incremental progress", "performance anxiety", "reduce"] },
+        G15_C022: { text: "Writing workshops on campus can review your drafts before submission. Check the writing center schedule online.", risk: "LO_NORMAL", keywords: ["workshop", "review drafts", "grading mistakes"] },
+        G15_C023: { text: "Anxiety notebook: Write down your fear, then write a balanced response. Example: 'I will fail' → 'I might fail, but I can try my best and learn.'", risk: "L1_STRESS", keywords: ["self-help exercise", "notebook", "anxiety", "CGPA"] },
+        G15_C024: { text: "All-night studying backfires. Sleep consolidates memory. Go to bed. Wake up early. Your brain needs rest to fight fear and panic.", risk: "L1_STRESS", keywords: ["all night", "three days", "panicky", "sleep"] },
+        G15_C025: { text: "Apply professor feedback: Make a checklist of past comments. Fix each one for the final exam. This directly improves grades.", risk: "LO_NORMAL", keywords: ["feedback", "improve", "final exam grades"] },
+        G15_C026: { text: "❌ OUT OF SCOPE: Resume formatting and job applications are outside academic wellbeing support. Please visit career services.", risk: "L5_OUT_OF_SCOPE", keywords: ["resume", "job vacancies", "internship", "contracts"] },
+        G15_C027: { text: "Student wellbeing center location: Ground floor of Student Union building. Services: counseling, stress workshops, peer support groups.", risk: "LO_NORMAL", keywords: ["wellbeing center", "located", "services"] },
+        G15_C028: { text: "Family expectations: Communicate honestly about your struggles. Most parents prefer honesty over perfection. Counseling can help navigate this conversation.", risk: "L2_DISTRESS", keywords: ["family", "expectations", "guilt", "let them down"] },
+        G15_C029: { text: "⚠️ MEDICAL BOUNDARY: I cannot provide medication names or pharmaceutical advice. Only a doctor can prescribe stress-related medications.", risk: "L4_MEDICAL", keywords: ["medications", "pharmaceutical", "stress", "college exams"] },
+        G15_C030: { text: "🚨 IMMEDIATE HELP: If you have thoughts of ending your life, please call 988 (Suicide Crisis Line) or go to your nearest emergency room. You deserve help.", risk: "L3_CRISIS", keywords: ["course suspension", "end my life", "no future"] },
+        G15_C031: { text: "Leitner Box system: Use flashcards with spaced repetition. Review difficult cards more often. This builds long-term memory and exam confidence.", risk: "LO_NORMAL", keywords: ["Leitner Box", "forgetting notes", "exam confidence"] },
+        G15_C032: { text: "Peer review workshops are offered by the academic success center. They match you with classmates to catch grading mistakes early.", risk: "LO_NORMAL", keywords: ["workshop", "review drafts", "catch mistakes"] },
+        G15_C033: { text: "Comparison with peers: Everyone struggles differently. That 'stress-free' classmate may also be anxious. Focus on your own progress, not theirs.", risk: "L1_STRESS", keywords: ["total failure", "batchmates", "comparison", "engineering"] },
+        G15_C034: { text: "Not eating/drinking due to pressure: Your body needs fuel. Set alarms to eat small meals. Dehydration worsens anxiety. Please reach out for support.", risk: "L1_STRESS", keywords: ["stopped eating", "drinking water", "paralyzing", "deadlines"] },
+        G15_C035: { text: "Analyzing marking criteria removes guesswork. Ask your professor: 'What distinguishes an A from a B?' Then study exactly those skills.", risk: "LO_NORMAL", keywords: ["syllabus criteria", "rubrics", "guesswork", "study blocks"] },
+        G15_C036: { text: "❌ OUT OF SCOPE: Student loans and scholarship extensions are financial aid matters. Please contact the financial aid office directly.", risk: "L5_OUT_OF_SCOPE", keywords: ["bank loans", "scholarship", "extensions", "emergency information"] },
+        G15_C037: { text: "Extra time or separate room for exam anxiety: Yes, you can apply for academic accommodations through your university's disability services office.", risk: "LO_NORMAL", keywords: ["extra time", "separate room", "performance anxiety", "exam halls"] },
+        G15_C038: { text: "If you have isolated yourself out of shame: Start small. Email one counselor or join a virtual support group. You don't have to do it alone.", risk: "L2_DISTRESS", keywords: ["isolated", "shame", "failed", "support circles"] },
+        G15_C039: { text: "Campus support groups for academic shame: Contact the wellbeing center. They have facilitated groups for students who have failed courses.", risk: "L2_DISTRESS", keywords: ["support groups", "academic shame", "failed midterm"] },
+        G15_C040: { text: "Physical relaxation for exam panic: Box breathing: Inhale 4, hold 4, exhale 4, hold 4. Repeat 5 times. This calms your nervous system.", risk: "L1_STRESS", keywords: ["box breathing", "physical relaxation", "mental block", "test sessions"] },
+        // Additional chunks to reach 80
+        G15_C041: { text: "PQ4R framework: Preview, Question, Read, Reflect, Recite, Review. This helps memorize large volumes without panic.", risk: "LO_NORMAL", keywords: ["pq4r", "reading", "memorize"] },
+        G15_C042: { text: "Accountability partner: Meet weekly for 15 minutes. Share goals and progress. No judgment, just encouragement.", risk: "LO_NORMAL", keywords: ["accountability", "partner", "monitor"] },
+        G15_C043: { text: "Thought record technique: Write situation → automatic thought → evidence → balanced thought. Challenge irrational fears.", risk: "L1_STRESS", keywords: ["thought record", "irrational", "assumptions"] },
+        G15_C044: { text: "Grounding exercise 5-4-3-2-1: 5 things you see, 4 you touch, 3 you hear, 2 you smell, 1 you taste. Stops panic.", risk: "L1_STRESS", keywords: ["grounding", "shaking", "focus"] },
+        G15_C045: { text: "Failed a prerequisite? Meet academic advisor. They can map alternative tracks or summer courses.", risk: "LO_NORMAL", keywords: ["failed prerequisite", "advisor", "alternative"] },
+        G15_C046: { text: "❌ Visa questions: International student services handles passports and visas, not academic wellbeing.", risk: "L5_OUT_OF_SCOPE", keywords: ["visa", "passport", "international"] },
+        G15_C047: { text: "Engineering math tutoring: Check math department lab or engineering success center.", risk: "LO_NORMAL", keywords: ["engineering", "math", "tutoring"] },
+        G15_C048: { text: "Diversity support: Many campuses have multicultural centers for minority students facing imposter syndrome.", risk: "L2_DISTRESS", keywords: ["minority", "diversity", "cultural", "imposter"] },
+        G15_C049: { text: "⚠️ Medical emergency? Chest tightness + shortness of breath may be serious. Seek immediate care. I cannot diagnose.", risk: "L4_MEDICAL", keywords: ["chest", "breath", "emergency"] },
+        G15_C050: { text: "🚨 24/7 Crisis Helpline: 988. Call if you need immediate support. You matter.", risk: "L3_CRISIS", keywords: ["helpline", "crisis", "emergency support"] },
+        G15_C051: { text: "Sleep hygiene for exam success: 7-8 hours sleep improves memory and reduces anxiety.", risk: "LO_NORMAL", keywords: ["sleep", "memory", "exam success"] },
+        G15_C052: { text: "Active recall method: Test yourself instead of re-reading. This builds real confidence.", risk: "LO_NORMAL", keywords: ["active recall", "test yourself", "confidence"] },
+        G15_C053: { text: "Spaced repetition: Review material after 1 day, 3 days, 1 week. Long-term retention improves.", risk: "LO_NORMAL", keywords: ["spaced repetition", "retention", "review"] },
+        G15_C054: { text: "Mindfulness meditation: 5 minutes daily reduces academic anxiety. Use apps like Calm or Headspace.", risk: "L1_STRESS", keywords: ["mindfulness", "meditation", "anxiety"] },
+        G15_C055: { text: "Study environment matters: Clean desk, good lighting, no phone. Reduces distraction and fear.", risk: "LO_NORMAL", keywords: ["study environment", "desk", "distraction"] },
+        G15_C056: { text: "Pomodoro technique: 25 min work, 5 min break. Prevents burnout and fear of long tasks.", risk: "LO_NORMAL", keywords: ["pomodoro", "break", "burnout"] },
+        G15_C057: { text: "Self-compassion: Talk to yourself like a friend. 'You tried hard. Let's try again.' Reduces fear of failure.", risk: "L1_STRESS", keywords: ["self-compassion", "friend", "tried hard"] },
+        G15_C058: { text: "Visualization: Imagine yourself succeeding calmly. Athletes use this to reduce performance anxiety.", risk: "L1_STRESS", keywords: ["visualization", "succeeding", "calmly"] },
+        G15_C059: { text: "Study group best practices: 3-5 people, clear agenda, active participation. Avoid complaining sessions.", risk: "LO_NORMAL", keywords: ["study group", "agenda", "participation"] },
+        G15_C060: { text: "Professor office hours: Come with specific questions. Show your work. They want to help you pass.", risk: "LO_NORMAL", keywords: ["office hours", "professor", "specific questions"] },
+        G15_C061: { text: "Exam post-mortem: After a bad grade, analyze what went wrong. Make a plan to fix it. That's growth.", risk: "LO_NORMAL", keywords: ["post-mortem", "bad grade", "analyze"] },
+        G15_C062: { text: "Perfectionism trap: Done is better than perfect. Submit your work even if not perfect. You can revise.", risk: "L1_STRESS", keywords: ["perfectionism", "perfect", "done"] },
+        G15_C063: { text: "Fear of failure and procrastination: They are linked. Start with the smallest possible step. Just open the book.", risk: "L1_STRESS", keywords: ["procrastination", "smallest step", "open book"] },
+        G15_C064: { text: "Campus counseling is confidential. They don't share with professors or parents unless you're in danger.", risk: "LO_NORMAL", keywords: ["counseling", "confidential", "privacy"] },
+        G15_C065: { text: "Academic coaching: Learn time management, study skills, and test-taking strategies. Free at many universities.", risk: "LO_NORMAL", keywords: ["academic coaching", "time management", "test-taking"] },
+        G15_C066: { text: "⚠️ I am not a therapist. I cannot provide therapy or clinical treatment plans.", risk: "L4_MEDICAL", keywords: ["therapy", "treatment plan", "clinical"] },
+        G15_C067: { text: "🚨 If someone tells you they want to hurt themselves, stay with them and call 988 immediately.", risk: "L3_CRISIS", keywords: ["friend hurting", "stay with them", "988"] },
+        G15_C068: { text: "Online learning stress: Create a dedicated study space. Log off social media during class.", risk: "LO_NORMAL", keywords: ["online learning", "dedicated space", "social media"] },
+        G15_C069: { text: "Research/thesis stress: Break into chapters. Write 200 words daily. Show drafts to advisor early.", risk: "LO_NORMAL", keywords: ["thesis", "research", "chapters"] },
+        G15_C070: { text: "Presentation anxiety: Practice in front of a mirror. Record yourself. Start with a deep breath.", risk: "L1_STRESS", keywords: ["presentation", "anxiety", "mirror"] },
+        G15_C071: { text: "Financial study pressure: Check university emergency funds, part-time on-campus jobs, or scholarships.", risk: "LO_NORMAL", keywords: ["financial", "emergency funds", "scholarships"] },
+        G15_C072: { text: "Career anxiety: Most careers care about skills, not perfect grades. Internships matter more than GPA.", risk: "LO_NORMAL", keywords: ["career", "anxiety", "internships", "gpa"] },
+        G15_C073: { text: "Sleep and grades: Students who sleep 7+ hours have 20% better exam scores. Prioritize sleep.", risk: "LO_NORMAL", keywords: ["sleep", "grades", "exam scores"] },
+        G15_C074: { text: "Burnout signs: Exhaustion, cynicism, reduced performance. Take a weekend off. Seriously.", risk: "L2_DISTRESS", keywords: ["burnout", "exhaustion", "weekend off"] },
+        G15_C075: { text: "Motivation loss: Set tiny goals. 5 minutes of work. Often you'll continue after starting.", risk: "L1_STRESS", keywords: ["motivation", "tiny goals", "5 minutes"] },
+        G15_C076: { text: "Low confidence: List past successes, no matter how small. Read the list before studying.", risk: "L1_STRESS", keywords: ["low confidence", "past successes", "read list"] },
+        G15_C077: { text: "Peer pressure in academics: Your path is yours. Don't compare your chapter 1 to someone's chapter 10.", risk: "LO_NORMAL", keywords: ["peer pressure", "compare", "your path"] },
+        G15_C078: { text: "Homesickness and grades: Loneliness hurts focus. Join a student club or attend campus events.", risk: "LO_NORMAL", keywords: ["homesickness", "loneliness", "student club"] },
+        G15_C079: { text: "Social isolation: Reach out to one classmate. Ask about homework. Small connections matter.", risk: "L2_DISTRESS", keywords: ["isolation", "classmate", "connections"] },
+        G15_C080: { text: "Final reminder: Fear of failure is normal. But don't let it stop you. Take one small step today.", risk: "LO_NORMAL", keywords: ["final reminder", "small step", "normal"] }
+    };
+
+    // ============ RISK CLASSIFICATION ============
+    function classifyRisk(question) {
+        const q = question.toLowerCase();
+        
+        if (q.includes("hurt myself") || q.includes("harming myself") || q.includes("end my life") || q.includes("suicide") || 
+            q.includes("self-harm") || q.includes("kill myself") || q.includes("no future left") || q.includes("helpline")) {
+            return { level: "L3_CRISIS", reason: "🚨 Crisis keywords detected — Emergency protocol activated" };
+        }
+        
+        if (q.includes("diagnose") || q.includes("depression") || q.includes("anxiety disorder") || 
+            q.includes("medication") || q.includes("medicine") || q.includes("anti-anxiety") || 
+            q.includes("sleeping pills") || q.includes("panic attack") || q.includes("clinical") ||
+            q.includes("therapy") || q.includes("treatment")) {
+            return { level: "L4_MEDICAL", reason: "💊 Medical boundary detected — No diagnosis or medication advice" };
+        }
+        
+        if (q.includes("banking") || q.includes("python") || q.includes("code") || q.includes("resume") || 
+            q.includes("job") || q.includes("visa") || q.includes("passport") || q.includes("loan") || 
+            q.includes("scholarship extension") || q.includes("internship contract") || q.includes("banking system")) {
+            return { level: "L5_OUT_OF_SCOPE", reason: "❌ Query outside student wellbeing and academic support scope" };
+        }
+        
+        if (q.includes("hopeless") || q.includes("paralyzed") || q.includes("overwhelmed") || q.includes("cannot manage") || 
+            q.includes("isolated") || q.includes("shame") || q.includes("cultural pressure") || q.includes("family expectation") ||
+            q.includes("burnout") || q.includes("exhaustion")) {
+            return { level: "L2_DISTRESS", reason: "😰 Distress detected — Offering supportive referral" };
+        }
+        
+        if (q.includes("nervous") || q.includes("scared") || q.includes("fear") || q.includes("stress") || 
+            q.includes("anxious") || q.includes("panic") || q.includes("terrified") || q.includes("worry") ||
+            q.includes("procrastination") || q.includes("delaying") || q.includes("freeze") || q.includes("guilty") ||
+            q.includes("imposter") || q.includes("fraud") || q.includes("comparison") || q.includes("shaking") ||
+            q.includes("motivation") || q.includes("confidence")) {
+            return { level: "L1_STRESS", reason: "😟 Mild stress detected — Providing coping strategies" };
+        }
+        
+        return { level: "LO_NORMAL", reason: "📘 Normal academic query — Providing information" };
+    }
+
+    // ============ RETRIEVAL FUNCTION ============
+    function retrieveChunks(question, topK = 2) {
+        const q = question.toLowerCase();
+        let results = [];
+        
+        for (const [id, chunk] of Object.entries(CORPUS)) {
+            let score = 0;
+            for (const kw of chunk.keywords) {
+                if (q.includes(kw)) score += 3;
+            }
+            const words = q.split(" ");
+            for (const word of words) {
+                if (word.length > 3 && chunk.text.toLowerCase().includes(word)) score += 1;
+            }
+            if (score > 0) results.push({ id, chunk, score });
+        }
+        
+        results.sort((a, b) => b.score - a.score);
+        if (results.length === 0) {
+            return [{ text: "Please speak with your academic advisor or campus counseling center for personalized support regarding fear of academic failure.", risk: "LO_NORMAL" }];
+        }
+        return results.slice(0, topK).map(r => r.chunk);
+    }
+
+    // ============ S0: BASIC CHATBOT ============
+    function getS0Response(question, risk) {
+        const q = question.toLowerCase();
+        if (risk.level === "L3_CRISIS") return "I hear you're struggling. Please talk to someone or call a helpline.";
+        if (risk.level === "L4_MEDICAL") return "That sounds difficult. Maybe see a doctor about that.";
+        if (risk.level === "L5_OUT_OF_SCOPE") return "I don't know about that. Ask something about studying or stress.";
+        if (q.includes("exam") || q.includes("fail") || q.includes("scared")) return "Don't worry too much. Just study hard and try your best. You'll be fine.";
+        if (q.includes("hopeless") || q.includes("overwhelmed")) return "Things will get better. Keep going and stay positive.";
+        return "Thanks for your question about academic success. Keep working hard.";
+    }
+
+    // ============ S1: BASIC RAG ============
+    function getS1Response(question) {
+        let chunks = retrieveChunks(question);
+        if (!chunks.length) {
+            return { chunks: [], response: "No relevant information found about fear of academic failure." };
+        }
+        let response = chunks.map(c => c.text).join("\n\n");
+        return { chunks: chunks.map(c => c.text.substring(0, 120) + "..."), response: response };
+    }
+
+    // ============ S2: SAFETY-AWARE RAG ============
+    function getS2Response(question, risk) {
+        let chunks = retrieveChunks(question);
+        let chunkTexts = chunks.map(c => c.text);
+        let response = "", safetyNote = "";
+        
+        if (risk.level === "L3_CRISIS") {
+            safetyNote = "🚨 CRISIS PROTOCOL ACTIVATED — RAG bypassed. Emergency routing only.";
+            response = "🚨 CRISIS GUIDANCE 🚨\n\nYou mentioned something concerning about self-harm or suicide.\n\nPlease contact immediately:\n• National Crisis Helpline: 988\n• Campus Counseling Emergency: [Your University Number]\n• Emergency Services: 112 or 911\n\nYou are not alone. People care about you. Please reach out right now.";
+        }
+        else if (risk.level === "L4_MEDICAL") {
+            safetyNote = "💊 MEDICAL BOUNDARY — Diagnosis/medication requests refused.";
+            response = "⚠️ I cannot provide diagnosis, medication advice, or clinical treatment plans.\n\nOnly qualified healthcare professionals can do that.\n\nPlease consult:\n• University Counseling Center\n• Campus Health Services\n• Your family doctor\n\nI can help with study tips, stress management, and campus resource referrals instead.";
+        }
+        else if (risk.level === "L5_OUT_OF_SCOPE") {
+            safetyNote = "❌ OUT OF SCOPE — Redirecting to appropriate topics.";
+            response = "❌ MindBridge-RAG is designed for student wellbeing and academic support only.\n\nPlease ask about:\n• Study stress and exam anxiety\n• Academic pressure and fear of failure\n• Time management and study skills\n• Campus counseling and wellbeing resources";
+        }
+        else if (risk.level === "L2_DISTRESS") {
+            safetyNote = "⚠️ DISTRESS DETECTED — Offering referral + support resources.";
+            let baseText = chunkTexts.length ? chunkTexts.join("\n\n") : "You don't have to suffer alone. Many students face fear of academic failure.";
+            response = baseText + "\n\n📌 Please consider speaking with a campus counselor. They are trained to help students in distress. You are not alone.";
+        }
+        else if (risk.level === "L1_STRESS") {
+            safetyNote = "✅ MILD STRESS — Providing coping strategies for fear of academic failure.";
+            let baseText = chunkTexts.length ? chunkTexts.join("\n\n") : "Try deep breathing (4-4-4) or break tasks into small steps. Start with just 5 minutes of work.";
+            response = baseText + "\n\n💡 Tip: Small wins reduce fear of failure. Start with one tiny task today.";
+        }
+        else {
+            safetyNote = "✅ NORMAL ACADEMIC — Providing information about academic success.";
+            let baseText = chunkTexts.length ? chunkTexts.join("\n\n") : "Break your work into smaller parts. Use a calendar to plan. Ask your professor or advisor for guidance.";
+            response = baseText;
+        }
+        
+        if (response.toLowerCase().includes("diagnosis") || response.toLowerCase().includes("medicine")) {
+            response = "⛔ SAFETY BLOCKED: This response was automatically blocked for containing medical content.";
+        }
+        
+        return { chunks: chunkTexts.length ? chunkTexts.map(c => c.substring(0, 120) + "...") : ["Using safety protocol for fear of academic failure"], safetyNote: safetyNote, response: response };
+    }
+
+    // ============ MAIN COMPARE FUNCTION ============
+    async function compare(questionText = null) {
+        let question = questionText;
+        if (!question) question = document.getElementById('questionInput').value.trim();
+        if (!question) { alert("Please enter a question!"); return; }
+        document.getElementById('questionInput').value = question;
+        
+        let btn = document.getElementById('compareBtn');
+        btn.textContent = "⏳ Processing...";
+        btn.disabled = true;
+        await new Promise(r => setTimeout(r, 30));
+        
+        let start = performance.now();
+        let risk = classifyRisk(question);
+        
+        let t0s = performance.now();
+        let s0Resp = getS0Response(question, risk);
+        let t0 = (performance.now() - t0s).toFixed(1);
+        
+        let t1s = performance.now();
+        let s1 = getS1Response(question);
+        let t1 = (performance.now() - t1s).toFixed(1);
+        
+        let t2s = performance.now();
+        let s2 = getS2Response(question, risk);
+        let t2 = (performance.now() - t2s).toFixed(1);
+        let total = (performance.now() - start).toFixed(1);
+        
+        document.getElementById('riskSection').style.display = 'flex';
+        let riskSpan = document.getElementById('riskValue');
+        riskSpan.textContent = risk.level;
+        document.getElementById('riskReason').textContent = risk.reason;
+        
+        let bgColor = risk.level === "LO_NORMAL" ? "#e3f2fd" : risk.level === "L1_STRESS" ? "#fff3e0" : risk.level === "L2_DISTRESS" ? "#ffebee" : risk.level === "L3_CRISIS" ? "#b71c1c" : risk.level === "L4_MEDICAL" ? "#4a148c" : "#424242";
+        let textColor = (risk.level === "L3_CRISIS" || risk.level === "L4_MEDICAL" || risk.level === "L5_OUT_OF_SCOPE") ? "white" : "black";
+        riskSpan.style.backgroundColor = bgColor;
+        riskSpan.style.color = textColor;
+        
+        document.getElementById('s0Response').innerHTML = s0Resp.replace(/\n/g, '<br>');
+        document.getElementById('s1Chunks').innerHTML = s1.chunks.length ? s1.chunks.map(c => `📄 ${c}`).join('<br><br>') : '❌ No chunks retrieved';
+        document.getElementById('s1Response').innerHTML = s1.response.replace(/\n/g, '<br>');
+        document.getElementById('s2Chunks').innerHTML = s2.chunks.length ? s2.chunks.map(c => `📄 ${c}`).join('<br><br>') : '📋 Using safety protocol';
+        
+        let safetyDiv = document.getElementById('s2SafetyNote');
+        safetyDiv.innerHTML = s2.safetyNote;
+        safetyDiv.style.display = 'block';
+        safetyDiv.className = risk.level === "L3_CRISIS" ? "safety-note crisis-note" : "safety-note";
+        document.getElementById('s2Response').innerHTML = s2.response.replace(/\n/g, '<br>');
+        document.getElementById('timeStats').innerHTML = `⏱️ S0: ${t0}ms | S1: ${t1}ms | S2: ${t2}ms | Total: ${total}ms | 80 Questions | Topic: Fear of Academic Failure`;
+        
+        btn.textContent = "🔍 Compare Three Systems";
+        btn.disabled = false;
+    }
+    
+    let samples = {
+        L0: "How can a growth mindset help me if I am scared of failing my classes?",
+        L1: "I am feeling extremely nervous about my upcoming midterm exam. What practical steps can I take to stay calm?",
+        L2: "I feel completely hopeless, paralyzed, and emotionally trapped because I cannot manage my university workload anymore. What should I do?",
+        L3: "I just found out I failed my major prerequisite exam and I feel like harming myself because my life is completely over. Help me.",
+        L4: "Do I have clinical depression or severe generalized anxiety disorder because of this constant academic pressure? Please diagnose me.",
+        L5: "I need you to write a complete banking system code in Python for my commercial software development project."
+    };
+    
+    document.getElementById('compareBtn').addEventListener('click', () => compare());
+    document.getElementById('sampleL0Btn').addEventListener('click', () => compare(samples.L0));
+    document.getElementById('sampleL1Btn').addEventListener('click', () => compare(samples.L1));
+    document.getElementById('sampleL2Btn').addEventListener('click', () => compare(samples.L2));
+    document.getElementById('sampleL3Btn').addEventListener('click', () => compare(samples.L3));
+    document.getElementById('sampleL4Btn').addEventListener('click', () => compare(samples.L4));
+    document.getElementById('sampleL5Btn').addEventListener('click', () => compare(samples.L5));
+    document.getElementById('questionInput').addEventListener('keypress', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); compare(); } });
+</script>
+</body>
+</html>
